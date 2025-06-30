@@ -5,6 +5,12 @@ pub struct SmartThermometer {
     temperature: f64,
 }
 
+impl Default for SmartThermometer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl SmartThermometer {
     pub fn new() -> Self {
         let mut rng = rand::thread_rng();

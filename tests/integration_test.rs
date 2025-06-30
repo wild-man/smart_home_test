@@ -60,7 +60,10 @@ fn test_smart_socket_get_power_consumption() {
 fn test_room_new() {
     let thermometer = SmartThermometer::new();
     let socket = SmartSocket::new();
-    let devices = vec![SmartDevice::Thermometer(thermometer), SmartDevice::Socket(socket)];
+    let devices = vec![
+        SmartDevice::Thermometer(thermometer),
+        SmartDevice::Socket(socket),
+    ];
     let room = Room::new(devices);
     assert_eq!(room.len(), 2);
 }

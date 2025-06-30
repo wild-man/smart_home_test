@@ -6,6 +6,12 @@ pub struct SmartSocket {
     power_consumption: f64,
 }
 
+impl Default for SmartSocket {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl SmartSocket {
     pub fn new() -> Self {
         SmartSocket {
