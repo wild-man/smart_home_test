@@ -1,41 +1,70 @@
-use first_lib::{
-    device::SmartDevice, device::socket::SmartSocket, device::thermometer::SmartThermometer,
-    home::Home, home::room::Room,
+use smart_home_lib::device::SmartDevice;
+use smart_home_lib::device::{socket::SmartSocket, thermometer::SmartThermometer};
+use std::sync::{Arc, RwLock};
+use std::{thread, time::Duration};
+
+use smart_home_lib::{
+    home::{Home, room::Room},
+    home_macro, room_macro, socket_macro, therm_macro,
 };
 
 fn main() {
-    // Create smart devices
-    let thermometer1 = SmartThermometer::new();
-    let mut socket1 = SmartSocket::new();
-    socket1.turn_on();
-    let thermometer2 = SmartThermometer::new();
-    let mut socket2 = SmartSocket::new();
-    socket2.turn_off();
+    use smart_home_lib::transport::{HomeTransport, tcp::TcpTransportListeners, tcp::Transport};
 
-    // Create rooms with smart devices
-    let room1 = Room::new(vec![
-        SmartDevice::Thermometer(thermometer1),
-        SmartDevice::Socket(socket1),
-    ]);
-    let room2 = Room::new(vec![
-        SmartDevice::Thermometer(thermometer2),
-        SmartDevice::Socket(socket2),
-    ]);
+    println!("Create new Home from macro:");
 
-    // Create a home with rooms
-    let home = Home::new(vec![room1, room2]);
+    let transport = Transport::new();
 
-    // Print the state of the home
-    println!("Initial Home State:");
-    home.print_home_state();
+    let tr: HomeTransport<TcpTransportListeners> = Arc::new(RwLock::new(transport));
 
-    // Demonstrate getting a mutable reference and changing a device state
-    println!("Changing state of a socket in Room 1...");
-    let mut home_mut = home;
-    if let SmartDevice::Socket(socket) = home_mut.get_room_mut(0).get_device_mut(1) {
-        socket.turn_off();
+    let s2: SmartSocket = socket_macro!(tr, "s2");
+    s2.turn_on();
+    let s2: SmartDevice = s2.into();
+
+    let r: Room = room_macro!("Room1"=> socket_macro!(tr, "s3"));
+
+    let home = home_macro!(
+        r
+        room_macro!("Room1" => socket_macro!(tr, "s1")),
+        room_macro!("Room2" => socket_macro!(tr, "s1"), s2, socket_macro!(tr, "s3")),
+        room_macro!("Room3" => therm_macro!(tr, "t2"))
+    );
+
+    loop {
+        home.print_home_state();
+        thread::sleep(Duration::from_millis(3000));
     }
+}
 
-    println!("Updated Home State:");
-    home_mut.print_home_state();
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use smart_home_lib::transport::{
+        DeviceMessage, HomeTransport,
+        mpsc::{MscpTransportListeners, Transport},
+    };
+
+    #[test]
+    fn test_messgae_channels() {
+        let transport = Transport::new();
+        let tr: HomeTransport<MscpTransportListeners> = Arc::new(RwLock::new(transport));
+
+        let s1: SmartSocket = socket_macro!(tr, "s1");
+        let s1: SmartDevice = s1.into();
+
+        let s2: SmartSocket = socket_macro!(tr, "s2");
+        s2.turn_on();
+        let s2: SmartDevice = s2.into();
+
+        let _home = home_macro!(
+            room_macro!("Room1" => s1),
+            room_macro!("Room2" => s2),
+            room_macro!("Room3" => therm_macro!(tr, "t1"))
+        );
+
+        for s in tr.read().unwrap().get_device_senders().iter() {
+            let msg = DeviceMessage("test message".to_string());
+            assert!(s.send(msg).is_ok());
+        }
+    }
 }
