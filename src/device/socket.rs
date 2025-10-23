@@ -1,5 +1,6 @@
 use crate::transport::{UDP_REPORTS_HOST, UDP_REPORTS_PORT};
 use std::{
+    fmt::Display,
     sync::{
         Arc, RwLock,
         mpsc::{Receiver, Sender},
@@ -36,6 +37,12 @@ pub struct SmartSocket {
     device_msg_tcp_handler: Option<thread::JoinHandle<()>>,
     device_msg_handler: Option<thread::JoinHandle<()>>,
     device_udp_reporter_handler: Option<thread::JoinHandle<()>>,
+}
+
+impl Display for SmartSocket {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Socket: {}", self.name)
+    }
 }
 
 impl PartialEq for SmartSocket {
@@ -110,6 +117,7 @@ impl SmartSocket {
 
         s
     }
+
     fn start_device_msg_handler(
         &mut self,
         receiver: Option<Receiver<DeviceMessage>>,

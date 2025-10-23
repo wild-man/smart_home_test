@@ -1,6 +1,7 @@
 use crate::device::SmartDevice;
 use crate::device::SmartDeviceImpl;
 use std::collections::HashMap;
+use std::fmt::Display;
 
 #[macro_export]
 macro_rules! room_macro {
@@ -11,14 +12,16 @@ macro_rules! room_macro {
         Room::new($name, vec![$($devices),*])
     };
 }
-/*
-($($rooms:expr $(,)? $(;)?)*) => {
-    Home::new(vec![$($rooms),*])
-};
- */
+
 pub struct Room {
     pub name: String,
-    devices: HashMap<String, SmartDevice>,
+    pub devices: HashMap<String, SmartDevice>,
+}
+
+impl Display for Room {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Room: {}", self.name)
+    }
 }
 
 impl Room {
@@ -32,6 +35,10 @@ impl Room {
             name: name.into(),
             devices: device_map,
         }
+    }
+
+    pub fn total_devices(&self) -> usize {
+        self.devices.len()
     }
 
     pub fn get_device(&self, name: impl Into<String>) -> Option<&SmartDevice> {

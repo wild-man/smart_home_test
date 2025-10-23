@@ -2,7 +2,10 @@ use crate::device::SmartDevice;
 
 use std::collections::HashMap;
 
+pub mod home_builder;
 pub mod room;
+pub mod room_builder;
+
 use room::Room;
 
 #[macro_export]
@@ -13,7 +16,7 @@ macro_rules! home_macro {
 }
 
 pub struct Home {
-    rooms: HashMap<String, Room>,
+    pub rooms: HashMap<String, Room>,
 }
 
 impl Home {
@@ -21,6 +24,10 @@ impl Home {
         Home {
             rooms: HashMap::from_iter(rooms.into_iter().map(|room| (room.name.clone(), room))),
         }
+    }
+
+    pub fn total_rooms(&self) -> usize {
+        self.rooms.len()
     }
 
     pub fn get_room(&self, name: impl Into<String>) -> Option<&Room> {

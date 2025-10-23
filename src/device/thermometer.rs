@@ -1,4 +1,5 @@
 use std::{
+    fmt::Display,
     ops::{Add, AddAssign},
     sync::{
         Arc, RwLock,
@@ -81,6 +82,12 @@ pub struct SmartThermometer {
     device_msg_tcp_handler: Option<thread::JoinHandle<()>>,
     device_msg_handler: Option<thread::JoinHandle<()>>,
     udp_reporter_handler: Option<thread::JoinHandle<()>>,
+}
+
+impl Display for SmartThermometer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "SmartThermometer: {}", self.name)
+    }
 }
 
 impl PartialEq for SmartThermometer {

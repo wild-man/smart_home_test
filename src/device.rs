@@ -4,6 +4,34 @@ pub mod thermometer;
 use socket::SmartSocket;
 use thermometer::SmartThermometer;
 
+#[derive(Debug, Clone)]
+pub enum SmartDeviceType {
+    Thermometer,
+    Socket,
+}
+
+#[derive(Debug, Clone)]
+pub struct SmartDeviceBuilder {
+    pub device_type: SmartDeviceType,
+    pub name: String,
+}
+
+impl SmartDeviceBuilder {
+    pub fn socket(socket_name: impl Into<String>) -> Self {
+        SmartDeviceBuilder {
+            device_type: SmartDeviceType::Socket,
+            name: socket_name.into(),
+        }
+    }
+
+    pub fn thermometer(therm_name: impl Into<String>) -> Self {
+        SmartDeviceBuilder {
+            device_type: SmartDeviceType::Thermometer,
+            name: therm_name.into(),
+        }
+    }
+}
+
 #[derive(Debug)]
 pub enum SmartDevice {
     Thermometer(SmartThermometer),
